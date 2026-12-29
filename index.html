@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>SNAKE</title>
-<meta name="claude:search" content="SNAKE is a modern take on the classic snake arcade game. The player steers a glossy blue snake over a 16 by 16 green checkerboard whose edges wrap around, eats red apples, avoids purple poison bottles and tries to reach 100 apples, then can go on in endless mode. Works with swipes, on-screen arrows, arrow keys or WASD, and has soft ASMR-style sounds. The interface is in Russian.">
+<meta name="claude:search" content="SNAKE is a modern take on the classic snake arcade game. The player steers a glossy blue snake over a large-celled 12 by 12 green checkerboard whose edges wrap around, eats red apples, avoids purple poison bottles and tries to reach 100 apples, then can go on in endless mode. Works with swipes, on-screen arrows, arrow keys or WASD, and has soft ASMR-style sounds. The interface is in Russian.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Snake">
@@ -45,7 +45,7 @@ svg{display:block}
   box-shadow:0 2px 0 rgba(255,255,255,.35) inset,0 calc(var(--b)*.045) calc(var(--b)*.09) calc(var(--b)*-.035) var(--shade),0 3px 10px -2px var(--shade)}
 #game{width:100%;height:100%;display:block;border-radius:inherit}
 #foot{width:100%}
-#foot div:first-child{display:flex;justify-content:space-between;font-size:15px;font-weight:600;color:var(--soft);margin-bottom:7px;font-variant-numeric:tabular-nums}
+#foot div:first-child{display:flex;justify-content:space-between;font-size:18px;font-weight:600;color:var(--soft);margin-bottom:7px;font-variant-numeric:tabular-nums}
 #foot b{color:var(--ink)}
 #track{height:14px;border-radius:7px;background:var(--card);box-shadow:0 1px 3px var(--shade) inset;overflow:hidden}
 #fill{height:100%;width:100%;border-radius:7px;background:linear-gradient(#5b95ff,#2468f2);transform:translateX(-100%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
@@ -72,11 +72,11 @@ svg{display:block}
 #card{width:min(330px,100%);max-height:100%;overflow:auto;text-align:center;padding:24px 22px 22px;border-radius:32px;background:var(--card);box-shadow:0 30px 60px -20px rgba(0,30,10,.55),0 2px 8px rgba(0,30,10,.15);transform:translateY(16px) scale(.95);transition:transform .4s cubic-bezier(.2,1.2,.4,1)}
 .show #card{transform:none}
 #card h1{margin:0;font-size:40px;line-height:1.05;font-weight:800;letter-spacing:-.01em}
-#card p{margin:8px 0 0;color:var(--soft);text-wrap:balance}
+#card p{margin:8px 0 0;font-size:17px;color:var(--soft);text-wrap:balance}
 #card canvas{width:200px;height:84px;display:block;margin:0 auto 10px}
 dl{margin:16px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 dl div{background:light-dark(#f0f6e5,#264935);border-radius:18px;padding:9px 6px;display:flex;flex-direction:column-reverse}
-dt{font-size:13.5px;color:var(--soft)}dd{margin:0;font-size:25px;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums}
+dt{font-size:14.5px;color:var(--soft)}dd{margin:0;font-size:25px;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums}
 .go,.alt{width:100%;min-height:52px;border-radius:26px;font-weight:700;font-size:18px;margin-top:16px;transition:transform .1s}
 .go{background:var(--blue);color:#fff;box-shadow:0 10px 20px -8px rgba(36,104,242,.7)}
 .alt{margin-top:8px;min-height:46px;background:light-dark(#e6f0d6,#2c5440);font-size:16px}
@@ -97,7 +97,7 @@ dt{font-size:13.5px;color:var(--soft)}dd{margin:0;font-size:25px;line-height:1.1
     <button class="ib" id="bP" aria-label="Пауза"></button>
     <button class="ib" id="bS" aria-label="Звук"></button>
   </header>
-  <div id="stage"><canvas id="game" role="img" aria-label="Игровое поле 16 на 16"></canvas></div>
+  <div id="stage"><canvas id="game" role="img" aria-label="Игровое поле 12 на 12"></canvas></div>
   <div id="foot"><div><span><b id="vS">0</b> очков</span><span id="vG"></span></div><div id="track" role="progressbar" aria-label="Прогресс до победы" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div></div></div>
   <nav id="pad" aria-label="Управление">
     <button data-d="0" aria-label="Вверх"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg></button>
@@ -112,8 +112,8 @@ dt{font-size:13.5px;color:var(--soft)}dd{margin:0;font-size:25px;line-height:1.1
 (() => {
 'use strict';
 /* ───────── Константы ───────── */
-const N = 16, GOAL = 100, APPLES = 3, START_POISON = 3, MAX_POISON = 28;
-const BASE_STEP = 165;            // мс на клетку на 1-м уровне
+const N = 12, GOAL = 100, APPLES = 3, START_POISON = 3, MAX_POISON = 8, POISON_EVERY = 10;
+const BASE_STEP = 195;            // мс на клетку на 1-м уровне
 const GRACE = 70;                 // мс на спасение перед самым столкновением
 const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];   // 0 вверх, 1 вправо, 2 вниз, 3 влево
 const TAU = Math.PI * 2;
@@ -252,7 +252,7 @@ let mode = 'ready', G, best = +store.get('snake.best') || 0;
 let parts = [], floats = [], bulges = [], rings = [], shake = 0, dim = 0, deadT = 0, countT = 0, mouth = 0, ang = 0, clock = 0, cause = '', newBest = false;
 
 function newGame() {
-  G = { s: [{ x: 5, y: 8 }, { x: 4, y: 8 }, { x: 3, y: 8 }], pt: { x: 2, y: 8 }, dir: 1, md: 1, q: [], p: 1, arr: true, grow: 0, hold: 0, ap: [], po: [], n: 0, endless: false };
+  G = { s: [{ x: 4, y: 6 }, { x: 3, y: 6 }, { x: 2, y: 6 }], pt: { x: 1, y: 6 }, dir: 1, md: 1, q: [], p: 1, arr: true, grow: 0, hold: 0, ap: [], po: [], n: 0, endless: false };
   parts = []; floats = []; bulges = []; rings = []; shake = dim = deadT = mouth = ang = 0; cause = ''; newBest = false;
   for (let i = 0; i < START_POISON; i++) addPoison();
   while (G.ap.length < APPLES && addApple());
@@ -307,7 +307,7 @@ function addPoison() {
   for (let k = 0; k < N * N; k++) {
     if (m[k]) continue;
     const x = k % N, y = k / N | 0, vx = gap(x - h.x), vy = gap(y - h.y);
-    if (Math.abs(vx) + Math.abs(vy) < 5) continue;
+    if (Math.abs(vx) + Math.abs(vy) < 4) continue;
     if (dirs.some(d => { const f = vx * DX[d] + vy * DY[d], s = Math.abs(vx * DY[d]) + Math.abs(vy * DX[d]); return f > 0 && f < 8 && s < 2; })) continue;
     if (G.po.some(p => Math.max(Math.abs(gap(p.x - x)), Math.abs(gap(p.y - y))) < 2)) continue;
     l.push(k);
@@ -358,12 +358,12 @@ function arrive() {
   snd.play('eat', G.n); buzz(12); pop('sA');
   if (G.n * 10 > best) { best = G.n * 10; newBest = true; store.set('snake.best', best); }
   while (G.ap.length < APPLES && addApple());
-  if (G.n % 5 === 0) addPoison();
+  if (G.n % POISON_EVERY === 0) addPoison();
   hud();
   if (!G.ap.length || (G.n >= GOAL && !G.endless)) return win();
   if (G.n % 10 === 0) {
     snd.play('level'); pop('sL');
-    floats.push({ x: N / 2, y: N / 2, t: 0, s: 'Уровень ' + level(), z: 2.3, life: 1.5 });
+    floats.push({ x: N / 2, y: N / 2, t: 0, s: 'Уровень ' + level(), z: 1.7, life: 1.5 });
     rings.push({ x: h.x + .5, y: h.y + .5, t: 0, c: '#ffd34d', big: 1 });
   }
 }
@@ -493,8 +493,8 @@ function bake() {
     const g = c.createLinearGradient(0, 0, S, S); g.addColorStop(0, 'rgba(255,255,220,.2)'); g.addColorStop(.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(20,80,30,.16)');
     c.fillStyle = g; c.fillRect(0, 0, S, S);
   });
-  const K = U * 1.6; // спрайт с запасом под тень и свечение; центр в 0,0
-  const mk = f => sheet(K, K, c => { c.scale(U, U); c.translate(.8, .8); f(c); });
+  const Q = U * 1.3, K = Q * 1.6; // спрайт с запасом под тень и свечение; центр в 0,0
+  const mk = f => sheet(K, K, c => { c.scale(Q, Q); c.translate(.8, .8); f(c); });
   spr.apple = mk(c => {
     c.fillStyle = 'rgba(30,70,20,.26)'; c.beginPath(); c.ellipse(.07, .36, .34, .13, 0, 0, TAU); c.fill();
     const body = () => { c.beginPath(); c.moveTo(0, -.2); c.bezierCurveTo(.16, -.33, .43, -.27, .43, .03); c.bezierCurveTo(.43, .28, .24, .45, .11, .45); c.bezierCurveTo(.05, .45, .04, .42, 0, .42); c.bezierCurveTo(-.04, .42, -.05, .45, -.11, .45); c.bezierCurveTo(-.24, .45, -.43, .28, -.43, .03); c.bezierCurveTo(-.43, -.27, -.16, -.33, 0, -.2); c.closePath(); };
@@ -522,6 +522,8 @@ function bake() {
   });
 }
 function sprite(s, x, y, k) { cx.drawImage(s, x - .8 * k, y - .8 * k, 1.6 * k, 1.6 * k); }
+// предметы чуть больше клетки, поэтому у края сдвигаются внутрь поля
+const px = x => clamp(x + .5, .58, N - .58), py = y => clamp(y + .5, .68, N - .6);
 const back = t => { t = clamp(t, 0, 1) - 1; return 1 + 2.7 * t ** 3 + 1.7 * t * t; };
 
 /* Гладкая линия тела: точки через 1/8 клетки от головы к хвосту */
@@ -629,11 +631,11 @@ function textOut(s, x, y, z, a, col) {
 function draw() {
   cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(board, 0, 0); cx.setTransform(U, 0, 0, U, 0, 0);
   if (shake > 0 && !calm.matches) cx.translate(Math.sin(clock * 75) * .22 * shake * shake, Math.cos(clock * 61) * .16 * shake * shake);
-  for (const a of G.ap) sprite(spr.apple, a.x + .5, a.y + .48 + Math.sin(clock * 2.2 + a.x) * .025, back((clock - a.b) / .4) * 1.02);
+  for (const a of G.ap) sprite(spr.apple, px(a.x), py(a.y) + Math.sin(clock * 2.2 + a.x) * .025, back((clock - a.b) / .4) * 1.24);
   G.po.forEach((p, i) => {
     const s = Math.sin(clock * 3.2 + i * 1.7), k = back((clock - p.b) / .6);
-    cx.globalAlpha = .62 + .3 * s; sprite(spr.glow, p.x + .5, p.y + .52, k * (1.1 + .1 * s)); cx.globalAlpha = 1;
-    sprite(spr.poison, p.x + .5, p.y + .5, k * (.96 + .05 * s));
+    cx.globalAlpha = .62 + .3 * s; sprite(spr.glow, px(p.x), py(p.y), k * (1.25 + .1 * s)); cx.globalAlpha = 1;
+    sprite(spr.poison, px(p.x), py(p.y), k * (1.2 + .05 * s));
   });
   drawSnake();
   for (const r of rings) { const k = r.t / .6; cx.globalAlpha = (1 - k) * .8; cx.strokeStyle = r.c; cx.lineWidth = .13 * (1 - k) + .01; cx.beginPath(); cx.arc(r.x, r.y, .4 + k * (r.big ? 5 : 1.3), 0, TAU); cx.stroke(); }
@@ -642,7 +644,7 @@ function draw() {
   for (const f of floats) { const k = f.t / f.life; textOut(f.s, f.x, f.y - k * 1.3, f.z * back(k * 4), k > .6 ? (1 - k) / .4 : 1); }
   cx.setTransform(U, 0, 0, U, 0, 0);
   if (dim > .01) { cx.fillStyle = `rgba(8,26,16,${dim * .58})`; cx.fillRect(0, 0, N, N); }
-  if (mode === 'count') { const k = countT / .45, n = 3 - Math.floor(k), f = k % 1; textOut(n, N / 2, N / 2, 4.5 * (1.15 - .15 * f), 1 - f * .55); }
+  if (mode === 'count') { const k = countT / .45, n = 3 - Math.floor(k), f = k % 1; textOut(n, N / 2, N / 2, 3.6 * (1.15 - .15 * f), 1 - f * .55); }
 }
 
 /* ───────── Главный цикл ───────── */
