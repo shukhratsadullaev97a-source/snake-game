@@ -49,14 +49,14 @@ svg{display:block}
 #foot b{color:var(--ink)}
 #track{height:14px;border-radius:7px;background:var(--card);box-shadow:0 1px 3px var(--shade) inset;overflow:hidden}
 #fill{height:100%;width:100%;border-radius:7px;background:linear-gradient(#5b95ff,#2468f2);transform:translateX(-100%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
-/* четыре круглые кнопки ромбом: центры на равном расстоянии от середины */
-#pad{--k:clamp(60px,11.2vh,108px);position:relative;width:calc(var(--k)*2.62);height:calc(var(--k)*2.62);border-radius:50%;cursor:pointer;touch-action:none;
+/* четыре одинаковые широкие кнопки симметричным ромбом */
+#pad{--k:min(clamp(60px,11.2vh,108px),25vw);position:relative;width:calc(var(--k)*3.65);height:calc(var(--k)*2.62);border-radius:calc(var(--k)*1.31);cursor:pointer;touch-action:none;
   background:light-dark(rgba(255,255,255,.5),rgba(255,255,255,.05));box-shadow:0 0 0 1px light-dark(rgba(255,255,255,.7),rgba(255,255,255,.06)) inset}
-#pad button{position:absolute;width:var(--k);height:var(--k);border-radius:50%;padding:0;color:#fff;display:grid;place-items:center;
+#pad button{position:absolute;width:calc(var(--k)*1.25);height:var(--k);border-radius:calc(var(--k)*.5);padding:0;color:#fff;display:grid;place-items:center;
   background:linear-gradient(#4d8cff,#2163ec);box-shadow:0 5px 0 #1747ad,0 10px 16px -4px var(--shade),0 2px 1px rgba(255,255,255,.35) inset;transition:transform .06s,box-shadow .06s}
 #pad button.on{transform:translateY(4px);background:linear-gradient(#2b6df2,#1a55d4);box-shadow:0 1px 0 #1747ad,0 3px 6px -2px var(--shade)}
-#pad svg{width:44%;height:44%}
-#pad [data-d="0"]{left:calc(var(--k)*.81);top:0}#pad [data-d="2"]{left:calc(var(--k)*.81);bottom:0}
+#pad svg{width:calc(var(--k)*.46);height:calc(var(--k)*.46)}
+#pad [data-d="0"]{left:calc(var(--k)*1.2);top:0}#pad [data-d="2"]{left:calc(var(--k)*1.2);bottom:0}
 #pad [data-d="3"]{left:0;top:calc(var(--k)*.81)}#pad [data-d="1"]{right:0;top:calc(var(--k)*.81)}
 @media(hover:hover) and (pointer:fine){body:not(.touch) #pad{display:none}}
 @media(max-width:480px) and (orientation:portrait){#hud{gap:5px}.st{padding:0 8px 0 7px;gap:4px;font-size:17px}.st svg{width:20px;height:20px}.ib{width:44px;height:44px}}
@@ -64,7 +64,7 @@ svg{display:block}
 @media(orientation:landscape) and (max-height:560px){
   #app{grid-template-columns:auto var(--b) auto;column-gap:22px;align-items:center;align-content:center}
   #hud{grid-area:1/1;flex-wrap:wrap;width:112px;gap:8px}.st{width:100%}.gap{display:none}
-  #stage{grid-area:1/2/span 2}#pad{grid-area:1/3;--k:clamp(56px,20vh,90px)}#foot{grid-area:2/3;width:200px}
+  #stage{grid-area:1/2/span 2}#pad{grid-area:1/3;--k:clamp(54px,17vh,90px)}#foot{grid-area:2/3;width:200px}
   body:not(.touch) #foot{grid-row:1}
 }
 #over{pointer-events:none;position:absolute;inset:0;z-index:2;display:grid;place-items:center;padding:74px 16px 16px;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
@@ -430,7 +430,7 @@ $('card').onclick = e => { const b = e.target.closest('[data-a]'); if (b) { snd.
 // направление берётся по углу от центра: точно целиться не нужно, а палец можно вести от кнопки к кнопке
 const pad = $('pad'); let hold = null;
 function press(e) {
-  const r = pad.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2, a = Math.abs(x), b = Math.abs(y);
+  const r = pad.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = (e.clientY - r.top - r.height / 2) * r.width / r.height, a = Math.abs(x), b = Math.abs(y);
   if (Math.hypot(x, y) < r.width * .09) return;
   if (hold.d >= 0 && Math.abs(a - b) < r.width * .05) return;                // у диагонали не дёргаемся
   const d = a > b ? (x > 0 ? 1 : 3) : (y > 0 ? 2 : 0);
