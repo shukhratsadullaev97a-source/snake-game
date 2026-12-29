@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>SNAKE</title>
-<meta name="claude:search" content="SNAKE is a modern take on the classic snake arcade game. The player steers a glossy blue snake over a large-celled 12 by 12 green checkerboard whose edges wrap around, eats red apples, avoids purple poison bottles and tries to reach 100 apples, then can go on in endless mode. Works with swipes, on-screen arrows, arrow keys or WASD, and has soft ASMR-style sounds. The interface is in Russian.">
+<meta name="claude:search" content="SNAKE is a modern take on the classic snake arcade game. The player steers a glossy blue snake over a large-celled 12 by 12 green checkerboard whose edges wrap around, eats red apples, avoids purple poison bottles and picks one of three modes: easy with 30 apples to win, medium with 50 or hard with 100, then can go on in endless mode. Works with swipes, on-screen arrows, arrow keys or WASD, and has soft ASMR-style sounds. The interface is in Russian.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Snake">
@@ -46,7 +46,7 @@ svg{display:block}
 #game{width:100%;height:100%;display:block;border-radius:inherit}
 #foot{width:100%}
 #foot div:first-child{display:flex;justify-content:space-between;font-size:18px;font-weight:600;color:var(--soft);margin-bottom:7px;font-variant-numeric:tabular-nums}
-#foot b{color:var(--ink)}
+#foot b{color:var(--ink)}#foot i{font-style:normal}
 #track{height:14px;border-radius:7px;background:var(--card);box-shadow:0 1px 3px var(--shade) inset;overflow:hidden}
 #fill{height:100%;width:100%;border-radius:7px;background:linear-gradient(#5b95ff,#2468f2);transform:translateX(-100%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 /* четыре одинаковые широкие кнопки симметричным ромбом */
@@ -60,13 +60,14 @@ svg{display:block}
 #pad [data-d="3"]{left:0;top:calc(var(--k)*.81)}#pad [data-d="1"]{right:0;top:calc(var(--k)*.81)}
 @media(hover:hover) and (pointer:fine){body:not(.touch) #pad{display:none}}
 @media(max-width:480px) and (orientation:portrait){#hud{gap:5px}.st{padding:0 8px 0 7px;gap:4px;font-size:17px}.st svg{width:20px;height:20px}.ib{width:44px;height:44px}}
-@media(max-width:350px){#hud{gap:4px}.st{padding:0 6px 0 5px;gap:3px;font-size:15px}.st svg{width:17px;height:17px}.ib{width:40px;height:40px}}
+@media(max-width:350px){#foot div:first-child{font-size:15px}#hud{gap:4px}.st{padding:0 6px 0 5px;gap:3px;font-size:15px}.st svg{width:17px;height:17px}.ib{width:40px;height:40px}}
 @media(orientation:landscape) and (max-height:560px){
   #app{grid-template-columns:auto var(--b) auto;column-gap:22px;align-items:center;align-content:center}
   #hud{grid-area:1/1;flex-wrap:wrap;width:112px;gap:8px}.st{width:100%}.gap{display:none}
   #stage{grid-area:1/2/span 2}#pad{grid-area:1/3;--k:clamp(54px,17vh,90px)}#foot{grid-area:2/3;width:200px}
-  body:not(.touch) #foot{grid-row:1}
+  #foot div:first-child{font-size:15px;white-space:nowrap}#foot i{display:none}
 }
+@media(orientation:landscape) and (max-height:560px) and (hover:hover) and (pointer:fine){body:not(.touch) #foot{grid-row:1}}
 #over{pointer-events:none;position:absolute;inset:0;z-index:2;display:grid;place-items:center;padding:74px 16px 16px;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
 #over.show{pointer-events:auto;opacity:1;visibility:visible}
 #card{width:min(330px,100%);max-height:100%;overflow:auto;text-align:center;padding:24px 22px 22px;border-radius:32px;background:var(--card);box-shadow:0 30px 60px -20px rgba(0,30,10,.55),0 2px 8px rgba(0,30,10,.15);transform:translateY(16px) scale(.95);transition:transform .4s cubic-bezier(.2,1.2,.4,1)}
@@ -75,13 +76,18 @@ svg{display:block}
 #card p{margin:8px 0 0;font-size:17px;color:var(--soft);text-wrap:balance}
 #card canvas{width:200px;height:84px;display:block;margin:0 auto 10px}
 dl{margin:16px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-dl div{background:light-dark(#f0f6e5,#264935);border-radius:18px;padding:9px 6px;display:flex;flex-direction:column-reverse}
+dl div{background:light-dark(#f0f6e5,#264935);border-radius:18px;padding:9px 6px;display:flex;flex-direction:column-reverse;justify-content:flex-end}
 dt{font-size:14.5px;color:var(--soft)}dd{margin:0;font-size:25px;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums}
+#modes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:14px;padding:4px;border-radius:26px;background:light-dark(#e6f0d6,#264935)}
+#modes button{min-height:46px;padding:0 2px;border-radius:22px;background:none;font-size:16px;font-weight:700}
+#modes [aria-pressed=true]{background:var(--blue);color:#fff}
+#card #modes+p{min-height:4.2em}
+@media(max-width:350px){#modes{padding:3px;gap:0}#modes button{font-size:14px}}
 .go,.alt{width:100%;min-height:52px;border-radius:26px;font-weight:700;font-size:18px;margin-top:16px;transition:transform .1s}
 .go{background:var(--blue);color:#fff;box-shadow:0 10px 20px -8px rgba(36,104,242,.7)}
 .alt{margin-top:8px;min-height:46px;background:light-dark(#e6f0d6,#2c5440);font-size:16px}
 .go:active,.alt:active{transform:scale(.97)}
-@media(max-height:560px){#over{padding:10px}#card{padding:16px 18px;width:min(400px,100%)}#card canvas{display:none}#card h1{font-size:32px}dl{grid-template-columns:repeat(4,1fr);margin-top:10px}dt{font-size:13px}dd{font-size:20px}.go{margin-top:12px}}
+@media(max-height:560px){#card #modes+p{min-height:0}.alt{margin-top:6px;min-height:44px}#over{padding:10px}#card{padding:16px 18px;width:min(400px,100%)}#card canvas{display:none}#card h1{font-size:32px}dl{grid-template-columns:repeat(4,1fr);margin-top:10px}dt{font-size:13px}dd{font-size:20px}.go{margin-top:12px}}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;display:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -98,7 +104,7 @@ dt{font-size:14.5px;color:var(--soft)}dd{margin:0;font-size:25px;line-height:1.1
     <button class="ib" id="bS" aria-label="Звук"></button>
   </header>
   <div id="stage"><canvas id="game" role="img" aria-label="Игровое поле 12 на 12"></canvas></div>
-  <div id="foot"><div><span><b id="vS">0</b> очков</span><span id="vG"></span></div><div id="track" role="progressbar" aria-label="Прогресс до победы" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div></div></div>
+  <div id="foot"><div><span><b id="vS">0</b><i> очков</i></span><span id="vG"></span></div><div id="track" role="progressbar" aria-label="Прогресс до победы" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div></div></div>
   <nav id="pad" aria-label="Управление">
     <button data-d="0" aria-label="Вверх"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg></button>
     <button data-d="3" aria-label="Влево"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -112,9 +118,13 @@ dt{font-size:14.5px;color:var(--soft)}dd{margin:0;font-size:25px;line-height:1.1
 (() => {
 'use strict';
 /* ───────── Константы ───────── */
-const N = 12, GOAL = 100, APPLES = 3, START_POISON = 3, MAX_POISON = 8, POISON_EVERY = 10;
-const BASE_STEP = 195;            // мс на клетку на 1-м уровне
-const GRACE = 70;                 // мс на спасение перед самым столкновением
+const N = 12, APPLES = 3;
+// step: мс на клетку на 1-м уровне; up: ускорение за уровень; grace: мс на спасение перед столкновением
+const MODES = {
+  easy: { name: 'Лёгкий', text: 'Медленно и спокойно, почти без яда. Подойдёт и детям.', goal: 30, step: 290, up: 1.04, grace: 180, poison: 1, every: 15, max: 3 },
+  mid: { name: 'Средний', text: 'Спокойная скорость, яда понемногу прибавляется.', goal: 50, step: 200, up: 1.08, grace: 90, poison: 3, every: 10, max: 6 },
+  hard: { name: 'Сложный', text: 'Быстрая змейка и много яда. Для опытных.', goal: 100, step: 130, up: 1.08, grace: 60, poison: 3, every: 5, max: 10 }
+};
 const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];   // 0 вверх, 1 вправо, 2 вниз, 3 влево
 const TAU = Math.PI * 2;
 const $ = id => document.getElementById(id);
@@ -248,18 +258,23 @@ const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch {} 
 
 /* ───────── Состояние ───────── */
 // mode: ready | play | count | pause | dying | over | win
-let mode = 'ready', G, best = +store.get('snake.best') || 0;
+let diff = store.get('snake.mode'); if (!Object.hasOwn(MODES, diff)) diff = 'mid';
+const M = () => MODES[diff];
+if (store.get('snake.best') && !store.get('snake.best.mid')) store.set('snake.best.mid', store.get('snake.best'));   // рекорд до появления режимов
+const loadBest = () => +store.get('snake.best.' + diff) || 0;
+let mode = 'ready', G, best = loadBest();
 let parts = [], floats = [], bulges = [], rings = [], shake = 0, dim = 0, deadT = 0, countT = 0, mouth = 0, ang = 0, clock = 0, cause = '', newBest = false;
 
 function newGame() {
-  G = { s: [{ x: 4, y: 6 }, { x: 3, y: 6 }, { x: 2, y: 6 }], pt: { x: 1, y: 6 }, dir: 1, md: 1, q: [], p: 1, arr: true, grow: 0, hold: 0, ap: [], po: [], n: 0, endless: false };
+  best = loadBest();
+  G = { m: diff, s: [{ x: 4, y: 6 }, { x: 3, y: 6 }, { x: 2, y: 6 }], pt: { x: 1, y: 6 }, dir: 1, md: 1, q: [], p: 1, arr: true, grow: 0, hold: 0, ap: [], po: [], n: 0, endless: false };
   parts = []; floats = []; bulges = []; rings = []; shake = dim = deadT = mouth = ang = 0; cause = ''; newBest = false;
-  for (let i = 0; i < START_POISON; i++) addPoison();
+  for (let i = 0; i < M().poison; i++) addPoison();
   while (G.ap.length < APPLES && addApple());
   hud();
 }
 const level = () => 1 + Math.floor(G.n / 10);
-const stepMs = () => Math.max(48, BASE_STEP / Math.pow(1.08, level() - 1));
+const stepMs = () => Math.max(48, M().step / Math.pow(M().up, level() - 1));
 const size = () => G.s.length + G.grow;
 const key = (x, y) => y * N + x;
 const mod = v => (v + N) % N;                                  // край поля ведёт на противоположный
@@ -299,7 +314,7 @@ function addApple() {
   G.ap.push({ x: k % N, y: k / N | 0, b: clock }); return true;
 }
 function addPoison() {
-  if (G.po.length >= MAX_POISON) return false;
+  if (G.po.length >= M().max) return false;
   const m = taken(), h = G.s[0], hk = key(h.x, h.y), l = [];
   const before = flood(hk, walls(true)).c;
   // направления, куда змейка может ехать в ближайшее время
@@ -356,11 +371,11 @@ function arrive() {
   rings.push({ x: h.x + .5, y: h.y + .5, t: 0, c: '#ffffff' });
   floats.push({ x: clamp(h.x + .5, 1.2, N - 1.2), y: Math.max(h.y, 1.6), t: 0, s: '+10', z: 1.15, life: .9 });
   snd.play('eat', G.n); buzz(12); pop('sA');
-  if (G.n * 10 > best) { best = G.n * 10; newBest = true; store.set('snake.best', best); }
+  if (G.n * 10 > best) { best = G.n * 10; newBest = true; store.set('snake.best.' + diff, best); }
   while (G.ap.length < APPLES && addApple());
-  if (G.n % POISON_EVERY === 0) addPoison();
+  if (G.n % M().every === 0) addPoison();
   hud();
-  if (!G.ap.length || (G.n >= GOAL && !G.endless)) return win();
+  if (!G.ap.length || (G.n >= M().goal && !G.endless)) return win();
   if (G.n % 10 === 0) {
     snd.play('level'); pop('sL');
     floats.push({ x: N / 2, y: N / 2, t: 0, s: 'Уровень ' + level(), z: 1.7, life: 1.5 });
@@ -391,18 +406,18 @@ const ICON = {
 function pop(id) { const e = $(id); e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); }
 function hud() {
   $('vA').textContent = G.n; $('vB').textContent = best; $('vL').textContent = level(); $('vS').textContent = G.n * 10;
-  $('vG').textContent = G.endless ? 'Бесконечно' : G.n + ' из ' + GOAL;
-  $('fill').style.transform = `translateX(${Math.min(0, G.n / GOAL * 100 - 100)}%)`;
-  $('track').setAttribute('aria-valuenow', Math.min(GOAL, G.n));
+  $('vG').textContent = M().name + ': ' + (G.endless ? 'без финиша' : G.n + ' из ' + M().goal);
+  $('fill').style.transform = `translateX(${Math.min(0, G.n / M().goal * 100 - 100)}%)`;
+  $('track').setAttribute('aria-valuenow', Math.min(100, Math.round(G.n / M().goal * 100)));
   const p = mode === 'pause'; $('bP').innerHTML = p ? ICON.play : ICON.pause; $('bP').setAttribute('aria-label', p ? 'Продолжить' : 'Пауза');
   $('bS').innerHTML = snd.muted ? ICON.off : ICON.on; $('bS').setAttribute('aria-label', snd.muted ? 'Включить звук' : 'Выключить звук');
 }
 const stats = () => `<dl><div><dt>Очки</dt><dd>${G.n * 10}</dd></div><div><dt>Яблоки</dt><dd>${G.n}</dd></div><div><dt>Длина змейки</dt><dd>${size()}</dd></div><div><dt>Лучший результат</dt><dd>${best}</dd></div></dl>`;
 const SCREENS = {
-  ready: () => `<canvas id="logo" width="600" height="252"></canvas><h1>SNAKE</h1><p>Съешьте 100 яблок и не троньте яд. Сквозь стены можно проходить. ${document.body.classList.contains('touch') || matchMedia('(pointer:coarse)').matches ? 'Управляйте свайпами или кнопками.' : 'Управляйте стрелками или WASD.'}</p><button class="go" data-a="start">Играть</button>`,
-  pause: () => `<h1>Пауза</h1><p>${G.n} из ${GOAL} яблок, уровень ${level()}</p><button class="go" data-a="resume">Продолжить</button><button class="alt" data-a="start">Начать заново</button>`,
-  over: () => `<h1>GAME OVER</h1><p>${newBest ? 'Новый рекорд!' : { poison: 'Это был яд.', body: 'Змейка укусила себя.' }[cause]}</p>${stats()}<button class="go" data-a="start">PLAY AGAIN</button>`,
-  win: () => `<h1>YOU WIN!</h1><p>${G.n} яблок съедено. Можно играть дальше без финиша.</p>${stats()}${G.ap.length ? '<button class="go" data-a="endless">Бесконечный режим</button><button class="alt" data-a="start">PLAY AGAIN</button>' : '<button class="go" data-a="start">PLAY AGAIN</button>'}`
+  ready: () => `<canvas id="logo" width="600" height="252"></canvas><h1>SNAKE</h1><div id="modes" role="group" aria-label="Режим игры">${Object.entries(MODES).map(([k, v]) => `<button id="m-${k}" data-m="${k}" aria-pressed="${k === diff}">${v.name}</button>`).join('')}</div><p>${M().text} Цель: ${M().goal} яблок.</p><button class="go" data-a="start">Играть</button>`,
+  pause: () => `<h1>Пауза</h1><p>${M().name} режим, ${G.endless ? G.n + ' яблок' : G.n + ' из ' + M().goal + ' яблок'}, уровень ${level()}</p><button class="go" data-a="resume">Продолжить</button><button class="alt" data-a="start">Начать заново</button><button class="alt" data-a="menu">Сменить режим</button>`,
+  over: () => `<h1>GAME OVER</h1><p>${newBest ? 'Новый рекорд!' : { poison: 'Это был яд.', body: 'Змейка укусила себя.' }[cause]}</p>${stats()}<button class="go" data-a="start">PLAY AGAIN</button><button class="alt" data-a="menu">Сменить режим</button>`,
+  win: () => `<h1>YOU WIN!</h1><p>${G.n} яблок съедено. Можно играть дальше.</p>${stats()}${G.ap.length ? '<button class="go" data-a="endless">Бесконечный режим</button><button class="alt" data-a="start">PLAY AGAIN</button>' : '<button class="go" data-a="start">PLAY AGAIN</button>'}<button class="alt" data-a="menu">Сменить режим</button>`
 };
 function show(n) {
   $('card').innerHTML = SCREENS[n](); $('over').classList.add('show');
@@ -414,7 +429,9 @@ function hide() { $('over').classList.remove('show'); stopConfetti(); if (docume
 
 /* ───────── Ввод ───────── */
 const KEYS = { ArrowUp: 0, KeyW: 0, ArrowRight: 1, KeyD: 1, ArrowDown: 2, KeyS: 2, ArrowLeft: 3, KeyA: 3 };
-const ACT = { start, resume, endless };
+function menu() { stopConfetti(); newGame(); mode = 'ready'; show('ready'); hud(); }
+function pick(k) { diff = k; store.set('snake.mode', k); menu(); $('m-' + k).focus({ preventScroll: true, focusVisible: false }); }
+const ACT = { start, resume, endless, menu };
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   snd.wake();
@@ -432,7 +449,7 @@ addEventListener('keydown', e => {
 function mute() { snd.toggle(); snd.play('tap'); hud(); }
 $('bP').onclick = e => { e.currentTarget.blur(); snd.play('tap'); mode === 'pause' ? resume() : pause(); };
 $('bS').onclick = e => { e.currentTarget.blur(); mute(); };
-$('card').onclick = e => { const b = e.target.closest('[data-a]'); if (b) { snd.wake(); snd.play('tap'); ACT[b.dataset.a](); } };
+$('card').onclick = e => { const m = e.target.closest('[data-m]'); if (m) { snd.wake(); snd.play('tap'); return pick(m.dataset.m); } const b = e.target.closest('[data-a]'); if (b) { snd.wake(); snd.play('tap'); ACT[b.dataset.a](); } };
 // направление берётся по углу от центра: точно целиться не нужно, а палец можно вести от кнопки к кнопке
 const pad = $('pad'); let hold = null;
 function press(e) {
@@ -666,7 +683,7 @@ function update(dt) {
     if (!G.arr && G.p >= .55) arrive();
     if (mode === 'play' && G.p >= 1) {
       if (advance()) G.p = Math.min(.5, G.p - 1);
-      else { G.p = 1; G.hold += dt * 1000; if (G.hold > GRACE) die(); }
+      else { G.p = 1; G.hold += dt * 1000; if (G.hold > M().grace) die(); }
     }
     for (let i = bulges.length; i--;) { bulges[i] += dt * v * 1.6; if (bulges[i] > G.s.length) bulges.splice(i, 1); }
   }
@@ -714,7 +731,7 @@ newGame(); layout();
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => mode === 'ready' || mode === 'dying' || mode === 'over' ? {} : { g: G, clock });
 function boot(d) {
-  if (d && d.g && d.g.s && ![...d.g.s, ...d.g.ap, ...d.g.po].some(c => c.x >= N || c.y >= N)) { G = d.g; clock = d.clock || 0; ang = (G.dir - 1) * Math.PI / 2; mode = 'pause'; if (G.n >= GOAL) G.endless = true; show('pause'); }
+  if (d && d.g && d.g.s && ![...d.g.s, ...d.g.ap, ...d.g.po].some(c => c.x >= N || c.y >= N)) { G = d.g; if (Object.hasOwn(MODES, G.m)) diff = G.m; best = loadBest(); clock = d.clock || 0; ang = (G.dir - 1) * Math.PI / 2; mode = 'pause'; if (G.n >= M().goal) G.endless = true; show('pause'); }
   else show('ready');
   hud(); requestAnimationFrame(frame);
 }
