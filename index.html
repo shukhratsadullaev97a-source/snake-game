@@ -49,22 +49,26 @@ svg{display:block}
 #foot b{color:var(--ink)}
 #track{height:14px;border-radius:7px;background:var(--card);box-shadow:0 1px 3px var(--shade) inset;overflow:hidden}
 #fill{height:100%;width:100%;border-radius:7px;background:linear-gradient(#5b95ff,#2468f2);transform:translateX(-100%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
-#pad{--k:clamp(50px,9.4vh,82px);display:grid;grid-template-columns:repeat(3,calc(var(--k)*1.22));grid-auto-rows:var(--k);gap:8px}
-#pad button{border-radius:22px;background:var(--card);box-shadow:0 5px 14px -6px var(--shade),0 -2px 0 var(--line) inset;display:grid;place-items:center;transition:transform .08s}
-#pad button.on{transform:scale(.93);background:var(--blue);color:#fff}
-#pad svg{width:30px;height:30px}
-#pad [data-d="0"]{grid-area:1/2}#pad [data-d="3"]{grid-area:2/1}#pad [data-d="2"]{grid-area:2/2}#pad [data-d="1"]{grid-area:2/3}
+/* четыре круглые кнопки ромбом: центры на равном расстоянии от середины */
+#pad{--k:clamp(60px,11.2vh,108px);position:relative;width:calc(var(--k)*2.62);height:calc(var(--k)*2.62);border-radius:50%;cursor:pointer;touch-action:none;
+  background:light-dark(rgba(255,255,255,.5),rgba(255,255,255,.05));box-shadow:0 0 0 1px light-dark(rgba(255,255,255,.7),rgba(255,255,255,.06)) inset}
+#pad button{position:absolute;width:var(--k);height:var(--k);border-radius:50%;padding:0;color:#fff;display:grid;place-items:center;
+  background:linear-gradient(#4d8cff,#2163ec);box-shadow:0 5px 0 #1747ad,0 10px 16px -4px var(--shade),0 2px 1px rgba(255,255,255,.35) inset;transition:transform .06s,box-shadow .06s}
+#pad button.on{transform:translateY(4px);background:linear-gradient(#2b6df2,#1a55d4);box-shadow:0 1px 0 #1747ad,0 3px 6px -2px var(--shade)}
+#pad svg{width:44%;height:44%}
+#pad [data-d="0"]{left:calc(var(--k)*.81);top:0}#pad [data-d="2"]{left:calc(var(--k)*.81);bottom:0}
+#pad [data-d="3"]{left:0;top:calc(var(--k)*.81)}#pad [data-d="1"]{right:0;top:calc(var(--k)*.81)}
 @media(hover:hover) and (pointer:fine){body:not(.touch) #pad{display:none}}
 @media(max-width:480px) and (orientation:portrait){#hud{gap:5px}.st{padding:0 8px 0 7px;gap:4px;font-size:17px}.st svg{width:20px;height:20px}.ib{width:44px;height:44px}}
 @media(max-width:350px){#hud{gap:4px}.st{padding:0 6px 0 5px;gap:3px;font-size:15px}.st svg{width:17px;height:17px}.ib{width:40px;height:40px}}
 @media(orientation:landscape) and (max-height:560px){
   #app{grid-template-columns:auto var(--b) auto;column-gap:22px;align-items:center;align-content:center}
   #hud{grid-area:1/1;flex-wrap:wrap;width:112px;gap:8px}.st{width:100%}.gap{display:none}
-  #stage{grid-area:1/2/span 2}#pad{grid-area:1/3;--k:clamp(50px,17vh,64px)}#foot{grid-area:2/3;width:200px}
+  #stage{grid-area:1/2/span 2}#pad{grid-area:1/3;--k:clamp(56px,20vh,90px)}#foot{grid-area:2/3;width:200px}
   body:not(.touch) #foot{grid-row:1}
 }
-#over{position:absolute;inset:0;z-index:2;display:grid;place-items:center;padding:74px 16px 16px;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
-#over.show{opacity:1;visibility:visible}
+#over{pointer-events:none;position:absolute;inset:0;z-index:2;display:grid;place-items:center;padding:74px 16px 16px;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+#over.show{pointer-events:auto;opacity:1;visibility:visible}
 #card{width:min(330px,100%);max-height:100%;overflow:auto;text-align:center;padding:24px 22px 22px;border-radius:32px;background:var(--card);box-shadow:0 30px 60px -20px rgba(0,30,10,.55),0 2px 8px rgba(0,30,10,.15);transform:translateY(16px) scale(.95);transition:transform .4s cubic-bezier(.2,1.2,.4,1)}
 .show #card{transform:none}
 #card h1{margin:0;font-size:40px;line-height:1.05;font-weight:800;letter-spacing:-.01em}
@@ -423,17 +427,27 @@ function mute() { snd.toggle(); snd.play('tap'); hud(); }
 $('bP').onclick = e => { e.currentTarget.blur(); snd.play('tap'); mode === 'pause' ? resume() : pause(); };
 $('bS').onclick = e => { e.currentTarget.blur(); mute(); };
 $('card').onclick = e => { const b = e.target.closest('[data-a]'); if (b) { snd.wake(); snd.play('tap'); ACT[b.dataset.a](); } };
-for (const b of $('pad').children) {
-  b.addEventListener('pointerdown', e => { e.preventDefault(); snd.wake(); b.classList.add('on'); turn(+b.dataset.d); });
-  for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, () => b.classList.remove('on'));
-  b.addEventListener('click', e => { if (!e.detail) turn(+b.dataset.d); });   // клавиатура и скринридер
+// направление берётся по углу от центра: точно целиться не нужно, а палец можно вести от кнопки к кнопке
+const pad = $('pad'); let hold = null;
+function press(e) {
+  const r = pad.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2, a = Math.abs(x), b = Math.abs(y);
+  if (Math.hypot(x, y) < r.width * .09) return;
+  if (hold.d >= 0 && Math.abs(a - b) < r.width * .05) return;                // у диагонали не дёргаемся
+  const d = a > b ? (x > 0 ? 1 : 3) : (y > 0 ? 2 : 0);
+  if (d === hold.d) return;
+  hold.d = d; light(d); turn(d);
 }
+const light = d => { for (const b of pad.children) b.classList.toggle('on', +b.dataset.d === d); };
+pad.addEventListener('pointerdown', e => { e.preventDefault(); snd.wake(); hold = { id: e.pointerId, d: -1 }; try { pad.setPointerCapture(e.pointerId); } catch {} press(e); });
+pad.addEventListener('pointermove', e => { if (hold && e.pointerId === hold.id) press(e); });
+for (const n of ['pointerup', 'pointercancel']) pad.addEventListener(n, e => { if (hold && e.pointerId === hold.id) { hold = null; light(-1); } });
+for (const b of pad.children) b.addEventListener('click', e => { if (!e.detail) turn(+b.dataset.d); });   // клавиатура и скринридер
 // свайп срабатывает во время движения пальца; можно рисовать повороты, не отрывая его
 let sw = null;
 addEventListener('pointerdown', e => {
   snd.wake();
   if (e.pointerType === 'touch' && !document.body.classList.contains('touch')) { document.body.classList.add('touch'); layout(); }
-  if (!e.target.closest('button,#card')) sw = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  if (!e.target.closest('button,#card,#pad')) sw = { id: e.pointerId, x: e.clientX, y: e.clientY };
 });
 addEventListener('pointermove', e => {
   if (!sw || e.pointerId !== sw.id) return;
@@ -459,7 +473,7 @@ function layout() {
   const app = $('app'), cs = getComputedStyle(app), h = e => { const r = $(e); return r.offsetParent === null ? 0 : r.offsetHeight; };
   const W = app.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), H = app.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
   const land = matchMedia('(orientation:landscape) and (max-height:560px)').matches;
-  const pad = h('pad'), b = land ? Math.min(H, W - 112 - 44 - Math.max($('pad').offsetWidth, 200)) : Math.min(W, 860, H - h('hud') - h('foot') - pad - (pad ? 36 : 24) - 6);
+  const ph = h('pad'), b = land ? Math.min(H, W - 112 - 44 - Math.max($('pad').offsetWidth, 200)) : Math.min(W, 860, H - h('hud') - h('foot') - ph - (ph ? 36 : 24) - 6);
   const s = Math.max(200, Math.floor(b)); app.style.setProperty('--b', s + 'px');
   const px = Math.round(s * Math.min(window.devicePixelRatio || 1, 2.5) / N);
   if (px !== U || !board) { U = px; cv.width = cv.height = U * N; bake(); }
